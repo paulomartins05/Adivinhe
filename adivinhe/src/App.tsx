@@ -30,7 +30,7 @@ export default function App() {
           Palpite
         </h4>
 
-        <div>
+        <div className={styles.guess}>
           <Input autoFocus maxLength={1} placeholder="?" />
           <Button title="Confirmar" />
         </div>

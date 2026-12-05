@@ -1,8 +1,17 @@
 import style from "./styles.module.css"
 import { Letter } from "../Letter"
 
+export type LettersUsedProps = {
+    value: string
+    correct: boolean
+}
 
-export function LettersUsed() {
+type Props = {
+    data: LettersUsedProps[]
+}
+
+
+export function LettersUsed({ data }: Props) {
 
     return (
         <div className={style.lettersUsed}>

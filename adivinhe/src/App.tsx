@@ -5,7 +5,7 @@ import { Tip } from "./components/Tip"
 import { Letter } from "./components/Letter"
 import { Input } from "./components/Input"
 import { Button } from "./components/Button"
-import { LettersUsed } from "./components/LettersUsed"
+import { LettersUsed, type LettersUsedProps } from "./components/LettersUsed"
 import { useEffect, useState } from "react"
 
 
@@ -14,6 +14,7 @@ export default function App() {
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [attempts, setAttempts] = useState(0)
   const [letter, setLetter] = useState("")
+  const [lettersUsed, setLettersUsed] = useState<LettersUsedProps[]>([])
 
   function handlleRestartGame() {
     alert("Reiniciar o jogo!")
@@ -62,7 +63,7 @@ export default function App() {
         </div>
 
 
-        <LettersUsed />
+        <LettersUsed data={lettersUsed} />
       </main>
     </div>
   )

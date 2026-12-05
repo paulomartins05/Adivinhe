@@ -3,9 +3,11 @@ import { Header } from "./components/Header"
 
 
 export default function App() {
-return(
+  return (
     <div className={styles.container}>
-      <Header />
+      <main>
+        <Header />
+      </main>
     </div>
   )
 }

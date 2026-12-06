@@ -11,23 +11,54 @@ import { useEffect, useState } from "react"
 
 export default function App() {
 
+  const [score, setScore] = useState(0)
   const [challenge, setChallenge] = useState<Challenge | null>(null)
-  const [attempts, setAttempts] = useState(0)
   const [letter, setLetter] = useState("")
-  const [lettersUsed, setLettersUsed] = useState<LettersUsedProps[]>([])
+  const [lettersUsed, setLettersUsed] = useState<LettersUsedProps[]>([
+    { value: "X", correct: false }
+  ])
 
   function handlleRestartGame() {
     alert("Reiniciar o jogo!")
   }
 
   function startGame() {
-    const index = Math.floor(Math.random())
+    const index = Math.floor(Math.random() * (WORDS.length))
     const randomWord = WORDS[index]
     setChallenge(randomWord)
 
-    setAttempts(0)
+    setScore(0)
+    setLettersUsed([])
     setLetter("")
+  }
 
+  function handleConfirm() {
+
+    if (!challenge) {
+      return
+    }
+
+    if (!letter.trim()) {
+      return alert("Digite uma letra!")
+    }
+
+    const value = letter.toUpperCase()
+    const exists = lettersUsed.find((used) => used.value.toUpperCase() === value)
+
+    if (exists) {
+      setLetter("")
+      return alert("Você ja utilizou a letra " + value)
+
+    }
+
+    const hits = challenge.word.toUpperCase().split("").filter((char) => char === value).length
+    const correct = hits > 0
+    const currentScore = score + hits
+
+    setLettersUsed((prev) => [...prev, { value, correct }])
+    setScore(currentScore)
+
+    setLetter("")
   }
 
   useEffect(() => {
@@ -42,14 +73,17 @@ export default function App() {
   return (
     <div className={styles.container}>
       <main>
-        <Header current={attempts} max={10} onRestart={handlleRestartGame} />
-        <Tip tip="Linguagem de programação dinamica" />
+        <Header current={lettersUsed.length} max={10} onRestart={handlleRestartGame} />
+        <Tip tip={challenge.tip} />
         <div className={styles.word}>
           {
             challenge.word.split("").map
-              (() => (
-                <Letter value="" />
-              ))
+              ((letter, index) => {
+
+                const letterUsed = lettersUsed.find((used) => used.value.toLocaleUpperCase() === letter.toLocaleUpperCase())
+                return <Letter key={index} value={letterUsed?.value} color={letterUsed?.correct ? "correct" : "default"} />
+
+              })
           }
         </div>
 
@@ -58,8 +92,8 @@ export default function App() {
         </h4>
 
         <div className={styles.guess}>
-          <Input autoFocus maxLength={1} placeholder="?" />
-          <Button title="Confirmar" />
+          <Input autoFocus maxLength={1} placeholder="?" value={letter} onChange={(e) => setLetter(e.target.value)} />
+          <Button title="Confirmar" onClick={handleConfirm} />
         </div>
 
 

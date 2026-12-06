@@ -14,12 +14,15 @@ export default function App() {
   const [score, setScore] = useState(0)
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [letter, setLetter] = useState("")
-  const [lettersUsed, setLettersUsed] = useState<LettersUsedProps[]>([
-    { value: "X", correct: false }
-  ])
+  const [lettersUsed, setLettersUsed] = useState<LettersUsedProps[]>([])
+
+  const ATTEMP_LIMIT = challenge?.word.length + 5
 
   function handlleRestartGame() {
-    alert("Reiniciar o jogo!")
+    const isConfirmed = window.confirm("Você tem certeza que deseja reiniciar o jogo?")
+    if (isConfirmed) {
+      startGame()
+    }
   }
 
   function startGame() {
@@ -61,9 +64,33 @@ export default function App() {
     setLetter("")
   }
 
+
+  function endGame(message: string) {
+    alert(message)
+    startGame()
+  }
+
   useEffect(() => {
     startGame()
   }, [])
+
+
+
+
+  useEffect(() => {
+    if (!challenge) {
+      return
+    }
+
+    setTimeout(() => {
+      if (score === challenge.word.length) {
+        return endGame("Parabéns!! Você adivinhou a palavra!")
+      }
+      if (lettersUsed.length === ATTEMP_LIMIT) {
+        return endGame(`Que pena! Você estourou o limite de tentativas, a palavra era ${challenge.word}`)
+      }
+    }, 200)
+  }, [score, lettersUsed.length])
 
   if (!challenge) {
     return
@@ -73,7 +100,7 @@ export default function App() {
   return (
     <div className={styles.container}>
       <main>
-        <Header current={lettersUsed.length} max={10} onRestart={handlleRestartGame} />
+        <Header current={lettersUsed.length} max={ATTEMP_LIMIT} onRestart={handlleRestartGame} />
         <Tip tip={challenge.tip} />
         <div className={styles.word}>
           {
